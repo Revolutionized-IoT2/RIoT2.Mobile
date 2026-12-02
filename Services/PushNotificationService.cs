@@ -39,7 +39,11 @@ namespace RIoT2.Mobile.Services
 
             try
             {
-                // Ask the user for notification permission (required on Android 13+ and iOS).
+                CrossFirebaseCloudMessaging.Current.Error += (_, e) =>
+                    _logger.LogError("FCM error: {Message}", e.Message);
+
+                // Checks Google Play services and fetches the token. It does not ask for the
+                // notification permission; UpdateChannelSubscriptionsAsync does that.
                 await CrossFirebaseCloudMessaging.Current.CheckIfValidAsync();
 
                 // The app uses topic subscriptions only, so the token isn't sent anywhere.
@@ -86,6 +90,38 @@ namespace RIoT2.Mobile.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update FCM topic subscriptions.");
+            }
+
+            // Topics stay subscribed when the permission is denied, so allowing notifications
+            // later in the system settings is enough.
+            if (_settings.AlertsEnabled || _settings.NotificationsEnabled)
+                await EnsureNotificationPermissionAsync();
+        }
+
+        /// <summary>
+        /// Asks for the notification permission. Android 13+ hides every push until the app
+        /// holds POST_NOTIFICATIONS, and the system shows the prompt only when the app asks.
+        /// </summary>
+        private async Task EnsureNotificationPermissionAsync()
+        {
+            try
+            {
+                var status = await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    var current = await Permissions.CheckStatusAsync<Permissions.PostNotifications>();
+                    return current == PermissionStatus.Granted
+                        ? current
+                        : await Permissions.RequestAsync<Permissions.PostNotifications>();
+                });
+
+                if (status == PermissionStatus.Granted)
+                    _logger.LogInformation("Notification permission granted.");
+                else
+                    _logger.LogWarning("Notification permission is {Status}; push notifications are not shown until notifications are allowed for the app in the system settings.", status);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to request the notification permission.");
             }
         }
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: the app icon foreground (Resources/AppIcon/appiconfg.svg). Android uses only its alpha. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="24dp"
+	android:height="24dp"
+	android:viewportWidth="120"
+	android:viewportHeight="120">
+	<group android:translateX="-40" android:translateY="-35">
+		<path
+			android:pathData="M53.86,86.77 A48,48 0 0,1 100,52 M134.53,66.66 A48,48 0 0,1 141.57,124 M111.61,146.57 A48,48 0 0,1 58.43,124"
+			android:strokeColor="#FFFFFFFF"
+			android:strokeWidth="8.5"
+			android:strokeLineCap="round" />
+		<path
+			android:fillColor="#FFFFFFFF"
+			android:pathData="M88.5,52 a11.5,11.5 0 1,0 23,0 a11.5,11.5 0 1,0 -23,0 M130.07,124 a11.5,11.5 0 1,0 23,0 a11.5,11.5 0 1,0 -23,0 M46.93,124 a11.5,11.5 0 1,0 23,0 a11.5,11.5 0 1,0 -23,0" />
+	</group>
+</vector>

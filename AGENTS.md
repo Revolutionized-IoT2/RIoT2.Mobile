@@ -49,7 +49,9 @@ for local `bin`, `obj` and `.vs` folders.
 | `ViewModels/SettingsViewModel.cs` | Settings persistence, FCM subscription updates and beacon restart |
 | `Services/SettingsService.cs` | `Preferences` keys and defaults |
 | `Services/BeaconKeyStore.cs` | Beacon key in `SecureStorage`, migration from legacy `Preferences` |
-| `Services/PushNotificationService.cs` | Firebase initialization, topic subscriptions and notification deep links |
+| `Services/PushNotificationService.cs` | Firebase initialization, topic subscriptions, notification permission and notification deep links |
+| `Platforms/Android/MainApplication.cs` | Notification channel and status bar icon for pushes |
+| `Platforms/Android/MainActivity.cs` | Forwards notification-tap intents to the Firebase plugin |
 | `Services/*Beacon*`, `Platforms/*/Services/BeaconService.cs` | Cross-platform and platform BLE beacon logic |
 | `Tests/RIoT2.Mobile.Tests.csproj` | Offline dashboard and beacon regression tests |
 
@@ -86,6 +88,12 @@ payload.
   `IPushNotificationService.UpdateChannelSubscriptionsAsync()` updates FCM topics.
 - Keep Firebase failures logged, not thrown through app startup. `App.xaml.cs` intentionally
   fire-and-forgets initialization because `PushNotificationService` handles/logs failures.
+- `PushNotificationService.UpdateChannelSubscriptionsAsync` must ask for
+  `Permissions.PostNotifications` whenever a topic is enabled. Keep the topics subscribed when the
+  permission is denied, so allowing notifications later in the system settings is enough.
+- The notification channel id lives in `Platforms/Android/Resources/values/notifications.xml`.
+  `MainApplication` and the `default_notification_channel_id` meta-data in `AndroidManifest.xml`
+  must both read it from there.
 - Windows and other unsupported beacon platforms must fail explicitly through
   `UnsupportedBeaconService`; don't report successful advertising without platform confirmation.
 - Android beacon startup must wait for the platform advertise callback before setting active state.
@@ -112,6 +120,11 @@ payload.
   empty encrypted message as too large for non-connectable manufacturer-data advertising.
 - `Plugin.Firebase.CloudMessaging` has no `net10.0-android` build; the app intentionally consumes
   its `net9.0-android` assets from `net10.0-android`.
+- On Android, `CheckIfValidAsync()` only checks Google Play services and fetches the token; it
+  does not ask for the notification permission. Android 13+ hides every push, foreground or
+  background, until `POST_NOTIFICATIONS` is granted, and FCM still reports the message as sent.
+- The plugin shows foreground pushes itself on `FirebaseCloudMessagingImplementation.ChannelId`;
+  without a created channel Android 8+ drops them silently.
 - Android `targetSdkVersion` is 36 by default for `net10.0-android`; `minSdk` remains 21.
 
 ## Related work

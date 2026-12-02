@@ -5,6 +5,17 @@ the Android APK to a GitHub release.
 
 ## [Unreleased]
 
+- Fixed: Android 13 and later showed no push notifications. The app never asked for the
+  `POST_NOTIFICATIONS` permission, so Android hid every push that FCM delivered.
+  `PushNotificationService` now asks for it at startup and when a topic is switched on in
+  Settings, and logs a warning while it is denied.
+- Fixed: a push received while the app was in the foreground was dropped, because no notification
+  channel existed. `MainApplication` creates the channel `riot2_notifications`, which is also the
+  FCM default channel for background pushes. Pushes show a monochrome RIoT2 status bar icon.
+- Fixed: tapping a notification shown while the app was open didn't raise `NotificationTapped`, so
+  `route` and `url` deep links didn't work on Android. `MainActivity` now forwards its intents to
+  the plugin.
+- Changed: Firebase Cloud Messaging errors (for example missing Google Play services) are logged.
 - Fixed: the Android dashboard `WebView` couldn't load an HTTP controller URL. Apps targeting
   Android 9 (API 28) or later block cleartext traffic by default, so the page failed with
   `ERR_CLEARTEXT_NOT_PERMITTED`. `Platforms/Android/Resources/xml/network_security_config.xml` now

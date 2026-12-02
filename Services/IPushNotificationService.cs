@@ -18,7 +18,8 @@ namespace RIoT2.Mobile.Services
 
         /// <summary>
         /// Subscribes/unsubscribes to the "alerts" and "notifications" topics
-        /// based on the current user settings.
+        /// based on the current user settings, then asks for the notification
+        /// permission (Android 13+) when either topic is enabled.
         /// </summary>
         Task UpdateChannelSubscriptionsAsync();
     }

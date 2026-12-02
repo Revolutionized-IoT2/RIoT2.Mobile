@@ -17,8 +17,8 @@ How this app fits into the platform: [architecture overview](https://github.com/
 - **Settings**: lets the user edit the dashboard/controller URL and toggle `alerts` and
   `notifications` FCM topic subscriptions.
 - **Push notifications**: initializes Firebase Cloud Messaging, subscribes or unsubscribes from
-  the `alerts` and `notifications` topics, and supports notification deep links with `route` and
-  `url` data payload keys.
+  the `alerts` and `notifications` topics, asks for the notification permission (required on
+  Android 13+), and supports notification deep links with `route` and `url` data payload keys.
 - **BLE beacon**: encrypts a timestamp, per-install device id and message, then advertises the
   payload on supported platforms.
 
@@ -92,7 +92,9 @@ its own MQTT and orchestrator API communication. Platform source-of-truth docs:
 2. Register an Android app whose package name matches `<ApplicationId>` in `RIoT2.Mobile.csproj`.
 3. Download `google-services.json` and place it at `Platforms/Android/google-services.json`.
 4. Restrict the Firebase API key by Android package name and signing certificate before publishing.
-5. Send test messages to the `alerts` or `notifications` topic.
+5. Send test messages to the `alerts` or `notifications` topic. Nothing shows on Android 13+
+   until notifications are allowed for the app (the app asks on start; otherwise *Settings > Apps >
+   RIoT2 > Notifications*).
 
 Firebase client configuration is not a server secret, but production project files are still
 environment-specific. Do not commit real production Firebase configuration to a public repository.
